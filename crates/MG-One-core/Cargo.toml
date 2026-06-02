@@ -1,18 +1,27 @@
 [package]
-name        = "mg-one-core"
-version.workspace     = true
-edition.workspace     = true
-license.workspace     = true
-repository.workspace  = true
-description = "Core domain types and traits for MG-One telemetry anomaly detection (no_std-capable)"
+name         = "mg-one-core"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+description  = "Core telemetry domain types and parsers for MG-One (no_std + alloc capable)"
 
 [features]
 default = ["std"]
-std     = []
+# std implies alloc; enables std::error::Error impls and the XTCE file loader.
+std   = ["alloc", "serde/std", "thiserror/std"]
+# alloc: heap-allocated types (String/Vec), serde alloc support.
+alloc = ["serde/alloc"]
+# xtce: opt-in XTCE dictionary loader (requires std + quick-xml).
+xtce  = ["std", "dep:quick-xml"]
 
 [dependencies]
-serde      = { workspace = true, optional = true }
-thiserror  = { workspace = true, optional = true }
+serde     = { version = "1", default-features = false, features = ["derive"] }
+thiserror = { workspace = true }
+# nom 7 is no_std-compatible with the alloc feature.
+nom       = { version = "7", default-features = false, features = ["alloc"] }
+quick-xml = { version = "0.36", features = ["serialize"], optional = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+proptest   = "1"

@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+exclude  = ["fuzz"]
 members = [
     "crates/MG-One-core",
     "crates/MG-One-detect",
@@ -15,7 +16,7 @@ edition     = "2021"
 license     = "Apache-2.0 OR MIT"
 repository  = "https://github.com/ramaseshanms/MG-One"
 authors     = []
-rust-version = "1.78"
+rust-version = "1.85"
 
 [workspace.dependencies]
 serde              = { version = "1",   features = ["derive"] }
