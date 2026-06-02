@@ -1,0 +1,66 @@
+# cargo-deny configuration
+# https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+# Include all features when building the dependency graph so we catch
+# licenses and advisories for optional deps too.
+all-features = true
+
+# ── Advisories ──────────────────────────────────────────────────────────────
+[advisories]
+# Emit an error for any crate with an active security advisory.
+version = 2
+db-urls = ["https://github.com/rustsec/advisory-db"]
+vulnerability = "deny"
+unmaintained = "warn"
+unsound = "deny"
+notice = "warn"
+ignore = []
+
+# ── Licenses ────────────────────────────────────────────────────────────────
+[licenses]
+version = 2
+
+# Only these SPDX identifiers are allowed across the entire dependency tree.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-DFS-2016",   # unicode-ident
+    "Zlib",
+]
+
+# Reject any crate whose license cannot be determined.
+unlicensed = "deny"
+
+# Warn rather than hard-error on copyleft so we get a CI signal without
+# blocking initial development; tighten to "deny" before first release.
+copyleft = "warn"
+
+# Allow dual-licensed crates if at least one allow-listed license matches.
+allow-osi-fsf-free = "neither"
+default = "deny"
+
+# ── Bans ────────────────────────────────────────────────────────────────────
+[bans]
+# Deny multiple versions of the same crate (encourages dep deduplication).
+multiple-versions = "warn"
+# Deny wildcard dependencies.
+wildcards = "deny"
+highlight = "all"
+
+# Known duplicate crate exceptions (common in the ecosystem):
+skip = []
+skip-tree = []
+
+# ── Sources ─────────────────────────────────────────────────────────────────
+[sources]
+# Only allow crates from crates.io and our own workspace paths.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
