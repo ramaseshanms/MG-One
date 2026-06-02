@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal XTCE telemetry dictionary for MG-One integration tests.
+  Standard: CCSDS 660.0-B-2 / OMG XTCE 1.2
+-->
+<SpaceSystem name="MG1"
+  xmlns="http://www.omg.org/spec/XTCE/20180204"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.omg.org/spec/XTCE/20180204
+                      https://www.omg.org/spec/XTCE/20180204/SpaceSystem.xsd">
+
+  <TelemetryMetaData>
+
+    <!-- ================================================================
+         Parameter Type Set
+         ================================================================ -->
+    <ParameterTypeSet>
+
+      <!--
+        raw_uint16 → linear calibration: y = 0 + 0.1 * x
+        Models a raw A/D count scaled to temperature in °C.
+      -->
+      <IntegerParameterType name="raw_uint16" signed="false">
+        <UnitSet>
+          <Unit description="Degrees Celsius">degC</Unit>
+        </UnitSet>
+        <IntegerDataEncoding sizeInBits="16" encoding="unsigned"/>
+        <DefaultAlarm>
+          <StaticAlarmRanges>
+            <WarningRange  minInclusive="0"  maxInclusive="600"/>
+            <CriticalRange minInclusive="-100" maxInclusive="700"/>
+          </StaticAlarmRanges>
+        </DefaultAlarm>
+        <Calibrator>
+          <PolynomialCalibrator>
+            <!-- constant term: 0 -->
+            <Term coefficient="0.0" exponent="0"/>
+            <!-- linear term:  0.1 × raw -->
+            <Term coefficient="0.1" exponent="1"/>
+          </PolynomialCalibrator>
+        </Calibrator>
+      </IntegerParameterType>
+
+      <!-- 32-bit IEEE-754 float, no calibration needed -->
+      <FloatParameterType name="float32">
+        <UnitSet>
+          <Unit description="Volts">V</Unit>
+        </UnitSet>
+        <FloatDataEncoding sizeInBits="32" encoding="IEEE754_1985"/>
+      </FloatParameterType>
+
+      <!-- Enumerated operational mode -->
+      <EnumeratedParameterType name="mode_enum">
+        <EnumerationList>
+          <Enumeration label="SAFE"    value="0"/>
+          <Enumeration label="NORMAL"  value="1"/>
+          <Enumeration label="SCIENCE" value="2"/>
+        </EnumerationList>
+      </EnumeratedParameterType>
+
+    </ParameterTypeSet>
+
+    <!-- ================================================================
+         Parameter Set
+         ================================================================ -->
+    <ParameterSet>
+
+      <Parameter name="TEMP_1" parameterTypeRef="raw_uint16">
+        <LongDescription>
+          Onboard temperature sensor 1, raw 16-bit A/D count.
+          Calibrated value = 0.1 × raw, in °C.
+        </LongDescription>
+      </Parameter>
+
+      <Parameter name="BATT_VOLT" parameterTypeRef="float32">
+        <LongDescription>Battery bus voltage in Volts.</LongDescription>
+      </Parameter>
+
+      <Parameter name="OP_MODE" parameterTypeRef="mode_enum">
+        <LongDescription>Current spacecraft operational mode.</LongDescription>
+      </Parameter>
+
+    </ParameterSet>
+
+  </TelemetryMetaData>
+
+</SpaceSystem>
