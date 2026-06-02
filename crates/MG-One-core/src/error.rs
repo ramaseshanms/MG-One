@@ -51,7 +51,11 @@ pub struct ApidRangeError(pub u16);
 
 impl fmt::Display for ApidRangeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "APID value {} exceeds 11-bit maximum (0x7FF = 2047)", self.0)
+        write!(
+            f,
+            "APID value {} exceeds 11-bit maximum (0x7FF = 2047)",
+            self.0
+        )
     }
 }
 

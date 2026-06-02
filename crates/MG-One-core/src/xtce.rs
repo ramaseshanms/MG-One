@@ -175,8 +175,8 @@ impl PolynomialCalibration {
 /// Alarm limit thresholds.
 #[derive(Debug, Clone)]
 pub struct LimitSet {
-    pub warning_min:  Option<f64>,
-    pub warning_max:  Option<f64>,
+    pub warning_min: Option<f64>,
+    pub warning_max: Option<f64>,
     pub critical_min: Option<f64>,
     pub critical_max: Option<f64>,
 }
@@ -193,7 +193,7 @@ pub struct EnumEntry {
 pub enum ParameterKind {
     Integer {
         calibration: Option<PolynomialCalibration>,
-        limits:      Option<LimitSet>,
+        limits: Option<LimitSet>,
     },
     Float,
     Enumerated {
@@ -205,7 +205,7 @@ pub enum ParameterKind {
 #[derive(Debug, Clone)]
 pub struct DictionaryEntry {
     pub channel_id: ChannelId,
-    pub kind:       ParameterKind,
+    pub kind: ParameterKind,
 }
 
 // ── TelemetryDictionary ───────────────────────────────────────────────────────
@@ -254,7 +254,7 @@ impl TelemetryDictionary {
     pub fn calibrate(&self, raw: i64, channel: &ChannelId) -> Option<EngineeringValue> {
         let name = match channel {
             ChannelId::Name(n) => n.as_str(),
-            ChannelId::Id(_)   => return None,
+            ChannelId::Id(_) => return None,
         };
 
         let entry = self.entries.get(name)?;
@@ -270,9 +270,7 @@ impl TelemetryDictionary {
                 // Float parameters arrive pre-decoded; raw is reinterpreted.
                 EngineeringValue::F64(raw as f64)
             }
-            ParameterKind::Enumerated { .. } => {
-                EngineeringValue::Enumerated(raw as u32)
-            }
+            ParameterKind::Enumerated { .. } => EngineeringValue::Enumerated(raw as u32),
         };
         Some(value)
     }
@@ -287,18 +285,32 @@ impl TelemetryDictionary {
         let mut type_map: HashMap<String, ParameterKind> = HashMap::new();
 
         for it in pts.integer_types {
-            let calibration = it.calibrator.and_then(|c| c.polynomial).map(|p| {
-                PolynomialCalibration {
-                    terms: p.terms.into_iter().map(|t| (t.exponent, t.coefficient)).collect(),
-                }
-            });
-            let limits = it.default_alarm.and_then(|a| a.static_alarm_ranges).map(|r| LimitSet {
-                warning_min:  r.warning.as_ref().and_then(|w| w.min_inclusive),
-                warning_max:  r.warning.as_ref().and_then(|w| w.max_inclusive),
-                critical_min: r.critical.as_ref().and_then(|c| c.min_inclusive),
-                critical_max: r.critical.as_ref().and_then(|c| c.max_inclusive),
-            });
-            type_map.insert(it.name, ParameterKind::Integer { calibration, limits });
+            let calibration =
+                it.calibrator
+                    .and_then(|c| c.polynomial)
+                    .map(|p| PolynomialCalibration {
+                        terms: p
+                            .terms
+                            .into_iter()
+                            .map(|t| (t.exponent, t.coefficient))
+                            .collect(),
+                    });
+            let limits = it
+                .default_alarm
+                .and_then(|a| a.static_alarm_ranges)
+                .map(|r| LimitSet {
+                    warning_min: r.warning.as_ref().and_then(|w| w.min_inclusive),
+                    warning_max: r.warning.as_ref().and_then(|w| w.max_inclusive),
+                    critical_min: r.critical.as_ref().and_then(|c| c.min_inclusive),
+                    critical_max: r.critical.as_ref().and_then(|c| c.max_inclusive),
+                });
+            type_map.insert(
+                it.name,
+                ParameterKind::Integer {
+                    calibration,
+                    limits,
+                },
+            );
         }
 
         for ft in pts.float_types {
@@ -306,8 +318,17 @@ impl TelemetryDictionary {
         }
 
         for et in pts.enumerated_types {
-            let entries = et.enumeration_list
-                .map(|l| l.items.into_iter().map(|e| EnumEntry { label: e.label, value: e.value }).collect())
+            let entries = et
+                .enumeration_list
+                .map(|l| {
+                    l.items
+                        .into_iter()
+                        .map(|e| EnumEntry {
+                            label: e.label,
+                            value: e.value,
+                        })
+                        .collect()
+                })
                 .unwrap_or_default();
             type_map.insert(et.name, ParameterKind::Enumerated { entries });
         }
@@ -315,7 +336,8 @@ impl TelemetryDictionary {
         // Build parameter entries.
         let mut entries: HashMap<String, DictionaryEntry> = HashMap::new();
         for param in tmd.parameter_set.parameters {
-            let kind = type_map.remove(&param.parameter_type_ref)
+            let kind = type_map
+                .remove(&param.parameter_type_ref)
                 .or_else(|| type_map.get(&param.parameter_type_ref).cloned())
                 .ok_or_else(|| XtceError::UnknownTypeRef(param.parameter_type_ref.clone()))?;
             entries.insert(

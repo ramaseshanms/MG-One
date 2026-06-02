@@ -19,11 +19,7 @@
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
 
-use nom::{
-    IResult,
-    number::complete::be_u16,
-    bytes::complete::take,
-};
+use nom::{bytes::complete::take, number::complete::be_u16, IResult};
 
 use crate::error::CcsdsError;
 use crate::types::Apid;
@@ -34,13 +30,13 @@ use crate::types::Apid;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SequenceFlags {
     /// Continuation segment of a multi-packet user data field.
-    Continuation  = 0b00,
+    Continuation = 0b00,
     /// First segment of a multi-packet user data field.
-    FirstSegment  = 0b01,
+    FirstSegment = 0b01,
     /// Last segment of a multi-packet user data field.
-    LastSegment   = 0b10,
+    LastSegment = 0b10,
     /// Packet is not segmented (most common for science/housekeeping TM).
-    Unsegmented   = 0b11,
+    Unsegmented = 0b11,
 }
 
 impl TryFrom<u8> for SequenceFlags {
@@ -51,7 +47,7 @@ impl TryFrom<u8> for SequenceFlags {
             0b01 => Ok(Self::FirstSegment),
             0b10 => Ok(Self::LastSegment),
             0b11 => Ok(Self::Unsegmented),
-            _    => Err(CcsdsError::Parse),
+            _ => Err(CcsdsError::Parse),
         }
     }
 }
@@ -59,7 +55,7 @@ impl TryFrom<u8> for SequenceFlags {
 /// Packet Type field (CCSDS 133.0-B §4.1.3.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PacketType {
-    Telemetry   = 0,
+    Telemetry = 0,
     Telecommand = 1,
 }
 
@@ -110,16 +106,22 @@ impl SpacePacketHeader {
     pub fn to_bytes(&self) -> [u8; 6] {
         let w0: u16 = ((self.version as u16 & 0x07) << 13)
             | ((self.packet_type as u16 & 0x01) << 12)
-            | (if self.secondary_header_flag { 1u16 } else { 0u16 } << 11)
+            | (if self.secondary_header_flag {
+                1u16
+            } else {
+                0u16
+            } << 11)
             | (self.apid.get() & 0x7FF);
 
-        let w1: u16 = ((self.sequence_flags as u16 & 0x03) << 14)
-            | (self.sequence_count & 0x3FFF);
+        let w1: u16 = ((self.sequence_flags as u16 & 0x03) << 14) | (self.sequence_count & 0x3FFF);
 
         [
-            (w0 >> 8) as u8, w0 as u8,
-            (w1 >> 8) as u8, w1 as u8,
-            (self.data_length >> 8) as u8, self.data_length as u8,
+            (w0 >> 8) as u8,
+            w0 as u8,
+            (w1 >> 8) as u8,
+            w1 as u8,
+            (self.data_length >> 8) as u8,
+            self.data_length as u8,
         ]
     }
 }
@@ -144,12 +146,12 @@ fn nom_header(input: &[u8]) -> IResult<&[u8], SpacePacketHeader> {
     let (input, w1) = be_u16(input)?;
     let (input, data_length) = be_u16(input)?;
 
-    let version            = ((w0 >> 13) & 0x07) as u8;
-    let packet_type_raw    = ((w0 >> 12) & 0x01) as u8;
+    let version = ((w0 >> 13) & 0x07) as u8;
+    let packet_type_raw = ((w0 >> 12) & 0x01) as u8;
     let secondary_hdr_flag = ((w0 >> 11) & 0x01) != 0;
-    let apid_raw           = w0 & 0x7FF;
-    let seq_flags_raw      = ((w1 >> 14) & 0x03) as u8;
-    let sequence_count     = w1 & 0x3FFF;
+    let apid_raw = w0 & 0x7FF;
+    let seq_flags_raw = ((w1 >> 14) & 0x03) as u8;
+    let sequence_count = w1 & 0x3FFF;
 
     // APID is always valid after masking to 11 bits.
     let apid = Apid::new_unchecked(apid_raw);
@@ -162,15 +164,18 @@ fn nom_header(input: &[u8]) -> IResult<&[u8], SpacePacketHeader> {
         nom::Err::Failure(nom::error::Error::new(input, nom::error::ErrorKind::Verify))
     })?;
 
-    Ok((input, SpacePacketHeader {
-        version,
-        packet_type,
-        secondary_header_flag: secondary_hdr_flag,
-        apid,
-        sequence_flags,
-        sequence_count,
-        data_length,
-    }))
+    Ok((
+        input,
+        SpacePacketHeader {
+            version,
+            packet_type,
+            secondary_header_flag: secondary_hdr_flag,
+            apid,
+            sequence_flags,
+            sequence_count,
+            data_length,
+        },
+    ))
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
@@ -188,17 +193,25 @@ fn nom_header(input: &[u8]) -> IResult<&[u8], SpacePacketHeader> {
 /// - [`CcsdsError::Parse`] — unrecognised field encoding.
 pub fn parse_packet(input: &[u8]) -> Result<SpacePacket<'_>, CcsdsError> {
     if input.len() < 6 {
-        return Err(CcsdsError::Incomplete { needed: 6 - input.len() });
+        return Err(CcsdsError::Incomplete {
+            needed: 6 - input.len(),
+        });
     }
 
     let (rest, header) = nom_header(input).map_err(|_| CcsdsError::Parse)?;
 
     let expected = header.data_field_len();
     if rest.len() < expected {
-        return Err(CcsdsError::LengthMismatch { expected, actual: rest.len() });
+        return Err(CcsdsError::LengthMismatch {
+            expected,
+            actual: rest.len(),
+        });
     }
 
-    Ok(SpacePacket { data: &rest[..expected], header })
+    Ok(SpacePacket {
+        data: &rest[..expected],
+        header,
+    })
 }
 
 /// Nom-compatible entry point — returns `IResult<&[u8], SpacePacket>` for use
@@ -273,12 +286,12 @@ mod tests {
         buf.extend_from_slice(&[0xDE, 0xAD, 0xBE, 0xEF]);
 
         let pkt = parse_packet(&buf).unwrap();
-        assert_eq!(pkt.header.apid.get(),     1);
-        assert_eq!(pkt.header.packet_type,    PacketType::Telemetry);
+        assert_eq!(pkt.header.apid.get(), 1);
+        assert_eq!(pkt.header.packet_type, PacketType::Telemetry);
         assert_eq!(pkt.header.sequence_flags, SequenceFlags::Unsegmented);
         assert_eq!(pkt.header.sequence_count, 0);
-        assert_eq!(pkt.header.data_length,    3);
-        assert_eq!(pkt.data,                  &[0xDE, 0xAD, 0xBE, 0xEF]);
+        assert_eq!(pkt.header.data_length, 3);
+        assert_eq!(pkt.data, &[0xDE, 0xAD, 0xBE, 0xEF]);
     }
 
     /// Secondary-header flag set, TC packet, APID=0x100, count=42.
@@ -291,12 +304,12 @@ mod tests {
         let mut buf: Vec<u8> = vec![0x19, 0x00, 0x40, 0x2A, 0x00, 0x07];
         buf.extend(vec![0u8; 8]); // data_field_len = 7+1 = 8
         let pkt = parse_packet(&buf).unwrap();
-        assert_eq!(pkt.header.packet_type,           PacketType::Telecommand);
+        assert_eq!(pkt.header.packet_type, PacketType::Telecommand);
         assert!(pkt.header.secondary_header_flag);
-        assert_eq!(pkt.header.apid.get(),            0x100);
-        assert_eq!(pkt.header.sequence_flags,        SequenceFlags::FirstSegment);
-        assert_eq!(pkt.header.sequence_count,        42);
-        assert_eq!(pkt.header.data_field_len(),      8);
+        assert_eq!(pkt.header.apid.get(), 0x100);
+        assert_eq!(pkt.header.sequence_flags, SequenceFlags::FirstSegment);
+        assert_eq!(pkt.header.sequence_count, 42);
+        assert_eq!(pkt.header.data_field_len(), 8);
     }
 
     /// Malformed: header declares data_length=100 but buffer has only 2 data bytes.
@@ -307,7 +320,13 @@ mod tests {
         buf.extend_from_slice(&[0xAB, 0xCD]); // only 2 bytes available
         let err = parse_packet(&buf).unwrap_err();
         assert!(
-            matches!(err, CcsdsError::LengthMismatch { expected: 101, actual: 2 }),
+            matches!(
+                err,
+                CcsdsError::LengthMismatch {
+                    expected: 101,
+                    actual: 2
+                }
+            ),
             "got {err:?}"
         );
     }
@@ -315,7 +334,10 @@ mod tests {
     /// Empty input must return Incomplete.
     #[test]
     fn empty_input_is_incomplete() {
-        assert!(matches!(parse_packet(&[]), Err(CcsdsError::Incomplete { .. })));
+        assert!(matches!(
+            parse_packet(&[]),
+            Err(CcsdsError::Incomplete { .. })
+        ));
     }
 
     /// Five-byte input (one byte short of a header) must return Incomplete.
