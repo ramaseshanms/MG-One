@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/MG-One-core",
+    "crates/MG-One-detect",
+    "crates/MG-One-graph",
+    "crates/MG-One-rca",
+    "crates/MG-One-server",
+    "crates/MG-One-ffi",
+]
+
+[workspace.package]
+version     = "0.1.0"
+edition     = "2021"
+license     = "Apache-2.0 OR MIT"
+repository  = "https://github.com/ramaseshanms/MG-One"
+authors     = []
+rust-version = "1.78"
+
+[workspace.dependencies]
+serde              = { version = "1",   features = ["derive"] }
+serde_json         = "1"
+thiserror          = "2"
+tracing            = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tokio              = { version = "1",   features = ["full"] }
+anyhow             = "1"

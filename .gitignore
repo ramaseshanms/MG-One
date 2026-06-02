@@ -1,0 +1,25 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# Cargo lock — keep for binaries, omit for pure libraries (we keep it for the workspace)
+# Cargo.lock  # uncomment to ignore
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Linux
+*~
+
+# Windows
+Thumbs.db
+
+# Environment / secrets
+.env
+*.pem
+*.key

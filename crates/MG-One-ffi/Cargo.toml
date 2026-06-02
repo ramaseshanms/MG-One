@@ -1,0 +1,14 @@
+[package]
+name        = "mg-one-ffi"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+description = "C ABI (cdylib/staticlib) bindings for MG-One — links into legacy C/C++ flight software"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+mg-one-core   = { path = "../MG-One-core" }
+mg-one-detect = { path = "../MG-One-detect" }

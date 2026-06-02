@@ -1,0 +1,19 @@
+[package]
+name        = "mg-one-server"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+description = "HTTP ground-segment server (axum + tokio) for MG-One telemetry ingestion and RCA API"
+
+[dependencies]
+mg-one-core   = { path = "../MG-One-core" }
+mg-one-detect = { path = "../MG-One-detect" }
+mg-one-rca    = { path = "../MG-One-rca" }
+serde         = { workspace = true }
+serde_json    = { workspace = true }
+thiserror     = { workspace = true }
+tracing       = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow        = { workspace = true }
+tokio         = { workspace = true }

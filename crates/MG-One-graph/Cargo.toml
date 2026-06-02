@@ -1,0 +1,19 @@
+[package]
+name        = "mg-one-graph"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+description = "Causal-graph structures for MG-One root-cause analysis (no_std-capable)"
+
+[features]
+default = ["std"]
+std     = ["mg-one-core/std"]
+
+[dependencies]
+mg-one-core = { path = "../MG-One-core", default-features = false }
+serde       = { workspace = true, optional = true }
+thiserror   = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
