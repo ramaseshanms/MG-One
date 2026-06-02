@@ -1,0 +1,32 @@
+[workspace]
+members = ["."]
+
+[package]
+name    = "mg-one-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[[bin]]
+name = "fuzz_ccsds"
+path = "fuzz_targets/fuzz_ccsds.rs"
+test = false
+doc  = false
+
+[[bin]]
+name = "fuzz_xtce"
+path = "fuzz_targets/fuzz_xtce.rs"
+test = false
+doc  = false
+
+[dependencies]
+libfuzzer-sys = "0.4"
+mg-one-core   = { path = "../crates/MG-One-core", features = ["std", "xtce"] }
+
+# libFuzzer requires optimised builds; debug info helps symbolise crash stacks.
+[profile.release]
+opt-level = 3
+debug     = 1

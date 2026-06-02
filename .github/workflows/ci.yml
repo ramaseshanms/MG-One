@@ -59,7 +59,7 @@ jobs:
       matrix:
         toolchain:
           - stable
-          - "1.78"   # pinned toolchain from rust-toolchain.toml
+          - "1.85"   # minimum version (edition2024 cargo + core::error::Error)
     steps:
       - uses: actions/checkout@v4
 
@@ -104,7 +104,42 @@ jobs:
       - name: cargo doc
         run: cargo doc --no-deps --all-features
 
-  # ── 5. Audit (cargo-deny) ────────────────────────────────────────────────
+  # ── 5. Fuzz smoke ───────────────────────────────────────────────────────
+  fuzz:
+    name: Fuzz smoke (60 s each)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nightly Rust + cargo-fuzz
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Restore fuzz target cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            fuzz/target
+          key: ${{ runner.os }}-fuzz-${{ hashFiles('fuzz/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-fuzz-
+
+      - name: Smoke fuzz_ccsds (60 s)
+        run: >
+          cargo +nightly fuzz run fuzz_ccsds
+          --manifest-path fuzz/Cargo.toml
+          -- -max_total_time=60
+
+      - name: Smoke fuzz_xtce (60 s)
+        run: >
+          cargo +nightly fuzz run fuzz_xtce
+          --manifest-path fuzz/Cargo.toml
+          -- -max_total_time=60
+
+  # ── 6. Audit (cargo-deny) ────────────────────────────────────────────────
   audit:
     name: Audit (cargo-deny)
     runs-on: ubuntu-latest
