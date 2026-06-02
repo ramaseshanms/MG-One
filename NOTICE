@@ -1,0 +1,37 @@
+MG-One — Spacecraft Telemetry Anomaly Detection & LLM Root-Cause Reasoning
+Copyright 2026 MG-One Contributors
+
+This product is licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0) or the MIT license
+(https://opensource.org/licenses/MIT), at your option.
+
+-------------------------------------------------------------------------------
+
+This product references the following CCSDS standards:
+
+  CCSDS 133.0-B   Space Packet Protocol
+  CCSDS 132.0-B   TM Space Data Link Protocol
+  CCSDS 660.0-B   XML Telemetric and Command Exchange (XTCE)
+
+These standards are published by the Consultative Committee for Space Data
+Systems (CCSDS, https://public.ccsds.org) and are referenced here for
+interoperability documentation only.  No CCSDS intellectual property is
+reproduced within this software.
+
+-------------------------------------------------------------------------------
+
+This product incorporates research concepts from:
+
+  Hundman et al., "Detecting Spacecraft Anomalies Using LSTMs and
+  Nonparametric Dynamic Thresholding", KDD 2018.
+  Dataset: NASA SMAP / MSL Telemetry Anomaly Dataset.
+
+  ESA Anomaly Detection Benchmark (ESA-ADB).
+
+Use of those datasets is subject to their respective terms; see the
+datasets/ directory for per-dataset attribution and license files.
+
+-------------------------------------------------------------------------------
+
+Third-party Rust crates used by this project are listed in Cargo.lock and
+their licenses are enumerated by `cargo deny check licenses`.
